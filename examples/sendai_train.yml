@@ -1,0 +1,264 @@
+name: Sendai Subway Fuzzy Train Controller
+description: >
+  Fuzzy Automatic Train Operation (ATO) controller inspired by Hitachi's pioneering
+  Sendai Subway system (Yasunobu & Miyamoto, 1985). Balances safety, riding comfort,
+  and stopping accuracy by regulating traction and braking power from -100% to +100%.
+settings:
+  input_resolution: 101
+  output_resolution: 201
+  default_defuzzify_method: centroid
+
+inputs:
+  - name: distance_to_station
+    range: [0, 1000]
+    unit: m
+    description: Remaining distance to the target stopping point at the next station.
+    terms:
+      - name: at_station
+        fn: trapmf
+        params: [0, 0, 20, 60]
+      - name: approaching
+        fn: trapmf
+        params: [20, 80, 220, 350]
+      - name: mid_range
+        fn: trapmf
+        params: [200, 350, 550, 700]
+      - name: far
+        fn: trapmf
+        params: [550, 750, 1000, 1000]
+
+  - name: speed
+    range: [0, 80]
+    unit: km/h
+    description: Current train velocity.
+    terms:
+      - name: stopped
+        fn: trapmf
+        params: [0, 0, 2, 8]
+      - name: slow
+        fn: trapmf
+        params: [4, 12, 24, 34]
+      - name: cruising
+        fn: trapmf
+        params: [26, 38, 52, 62]
+      - name: fast
+        fn: trapmf
+        params: [54, 66, 80, 80]
+
+  - name: speed_error
+    range: [-30, 30]
+    unit: km/h
+    description: Difference between actual speed and scheduled target speed (actual - target).
+    terms:
+      - name: too_slow
+        fn: trapmf
+        params: [-30, -30, -14, -4]
+      - name: on_target
+        fn: trimf
+        params: [-8, 0, 8]
+      - name: too_fast
+        fn: trapmf
+        params: [4, 14, 30, 30]
+
+outputs:
+  - name: traction_brake
+    range: [-100, 100]
+    unit: "%"
+    defuzzify_method: centroid
+    description: Continuous notch command (-100% emergency brake, 0% coast, +100% full traction).
+    terms:
+      - name: emergency_brake
+        fn: trapmf
+        params: [-100, -100, -85, -60]
+      - name: service_brake
+        fn: trimf
+        params: [-75, -45, -15]
+      - name: gentle_brake
+        fn: trimf
+        params: [-30, -15, 0]
+      - name: coast
+        fn: trimf
+        params: [-10, 0, 10]
+      - name: gentle_accel
+        fn: trimf
+        params: [0, 25, 50]
+      - name: full_accel
+        fn: trapmf
+        params: [40, 70, 100, 100]
+
+rules:
+  - name: safety_overspeed_at_station
+    description: Apply emergency brake if entering the station zone at cruising or fast speed.
+    when:
+      all:
+        - var: distance_to_station
+          term: at_station
+        - any:
+            - var: speed
+              term: fast
+            - var: speed
+              term: cruising
+    then:
+      traction_brake: emergency_brake
+
+  - name: precision_stop_at_station
+    description: Apply service brake to stop accurately at the platform when slow at station.
+    when:
+      all:
+        - var: distance_to_station
+          term: at_station
+        - var: speed
+          term: slow
+    then:
+      traction_brake: service_brake
+
+  - name: hold_at_platform
+    description: Keep gentle holding brake once stopped at the station.
+    when:
+      all:
+        - var: distance_to_station
+          term: at_station
+        - var: speed
+          term: stopped
+    then:
+      traction_brake: gentle_brake
+
+  - name: approach_fast_braking
+    description: Brake firmly if approaching the station too fast.
+    when:
+      all:
+        - var: distance_to_station
+          term: approaching
+        - any:
+            - var: speed
+              term: fast
+            - var: speed_error
+              term: too_fast
+    then:
+      traction_brake: service_brake
+
+  - name: approach_smooth_deceleration
+    description: Smoothly decelerate for passenger comfort when approaching at cruising speed.
+    when:
+      all:
+        - var: distance_to_station
+          term: approaching
+        - var: speed
+          term: cruising
+        - not:
+            var: speed_error
+            term: too_fast
+    then:
+      traction_brake: gentle_brake
+
+  - name: approach_crawl_to_platform
+    description: Apply gentle acceleration if moving too slowly while still approaching.
+    when:
+      all:
+        - var: distance_to_station
+          term: approaching
+        - any:
+            - var: speed
+              term: slow
+            - var: speed
+              term: stopped
+        - var: speed_error
+          term: too_slow
+    then:
+      traction_brake: gentle_accel
+
+  - name: approach_on_target_coast
+    description: Coast smoothly when approaching slowly and on target speed.
+    when:
+      all:
+        - var: distance_to_station
+          term: approaching
+        - var: speed
+          term: slow
+        - var: speed_error
+          term: on_target
+    then:
+      traction_brake: coast
+
+  - name: cruise_overspeed_trim
+    description: Trim speed gently when above target in mid-range or far segments.
+    when:
+      all:
+        - any:
+            - var: distance_to_station
+              term: mid_range
+            - var: distance_to_station
+              term: far
+        - var: speed_error
+          term: too_fast
+    then:
+      traction_brake: gentle_brake
+
+  - name: cruise_comfort_coast
+    description: Coast for energy efficiency and comfort when on target speed between stations.
+    when:
+      all:
+        - any:
+            - var: distance_to_station
+              term: mid_range
+            - var: distance_to_station
+              term: far
+        - var: speed_error
+          term: on_target
+        - not:
+            var: speed
+            term: stopped
+    then:
+      traction_brake: coast
+
+  - name: departure_full_traction
+    description: Accelerate strongly when far or mid-range, slow/stopped, and below target speed.
+    when:
+      all:
+        - any:
+            - var: distance_to_station
+              term: far
+            - var: distance_to_station
+              term: mid_range
+        - any:
+            - var: speed
+              term: stopped
+            - var: speed
+              term: slow
+        - var: speed_error
+          term: too_slow
+    then:
+      traction_brake: full_accel
+
+  - name: cruise_gentle_traction
+    description: Apply gentle acceleration when cruising slightly below schedule.
+    when:
+      all:
+        - any:
+            - var: distance_to_station
+              term: mid_range
+            - var: distance_to_station
+              term: far
+        - var: speed
+          term: cruising
+        - var: speed_error
+          term: too_slow
+    then:
+      traction_brake: gentle_accel
+
+  - name: cruise_fast_coast
+    description: Coast when cruising fast and already meeting schedule far from station.
+    when:
+      all:
+        - any:
+            - var: distance_to_station
+              term: mid_range
+            - var: distance_to_station
+              term: far
+        - var: speed
+          term: fast
+        - not:
+            var: speed_error
+            term: too_fast
+    then:
+      traction_brake: coast

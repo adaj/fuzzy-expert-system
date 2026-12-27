@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuzzy Studio — Universal Fuzzy Expert System</title>
+  <link rel="stylesheet" href="static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M3 22 L9 7 L15 22" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 22 L16 7 L25 22" stroke="#a78bfa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Fuzzy Studio <span id="engine-mode-badge" class="mode-badge">...</span></div>
+          <input id="system-name-input" class="system-name-input" type="text" placeholder="System name..." />
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group">
+          <label class="sr-only" for="example-select">Load example</label>
+          <select id="example-select" class="select-control" title="Choose a built-in example"></select>
+          <button id="btn-load-example" class="btn btn-secondary">Load Example</button>
+        </div>
+
+        <button id="btn-import-yaml" class="btn btn-ghost" title="Import YAML file">Import YAML</button>
+        <input id="file-import-yaml" type="file" accept=".yml,.yaml" hidden />
+
+        <button id="btn-open-csv" class="btn btn-ghost" title="Auto-generate input memberships from CSV via K-Means">Fit CSV (K-Means)</button>
+        <button id="btn-export-yaml" class="btn btn-primary" title="Download unified YAML configuration">Export YAML</button>
+
+        <button id="status-pill" class="status-pill valid" title="Click to inspect validation details">
+          <span class="status-dot"></span>
+          <span id="status-text">Valid</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Validation Drawer (shown when clicking status pill or when invalid) -->
+    <div id="validation-banner" class="validation-banner hidden">
+      <div class="validation-header">
+        <strong>Configuration Validation Issues</strong>
+        <button id="btn-close-validation" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <ul id="validation-list"></ul>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabbar" role="tablist">
+      <button class="tab-btn active" data-tab="rules" role="tab">
+        <span class="tab-icon">&#9881;</span> Rule Builder <span class="tab-badge" id="badge-rules">0</span>
+      </button>
+      <button class="tab-btn" data-tab="variables" role="tab">
+        <span class="tab-icon">&#8767;</span> Variables &amp; MFs <span class="tab-badge" id="badge-vars">0</span>
+      </button>
+      <button class="tab-btn" data-tab="simulator" role="tab">
+        <span class="tab-icon">&#9654;</span> Live Simulator
+      </button>
+      <button class="tab-btn" data-tab="yaml" role="tab">
+        <span class="tab-icon">&lt;/&gt;</span> YAML &amp; Python
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- TAB 1: DRAG-AND-DROP RULE BUILDER -->
+      <section id="tab-rules" class="tab-panel active">
+        <div class="rules-layout">
+          <!-- Left Draggable Palette -->
+          <aside class="palette-panel">
+            <div class="palette-section">
+              <div class="palette-title">Logic Containers</div>
+              <p class="palette-hint">Drag onto any rule or inside another container to nest logic.</p>
+              <div class="palette-logic-grid">
+                <div class="palette-block block-all" draggable="true" data-drag-type="logic" data-op="all">
+                  <span class="op-tag tag-all">AND</span>
+                  <span>All must hold</span>
+                </div>
+                <div class="palette-block block-any" draggable="true" data-drag-type="logic" data-op="any">
+                  <span class="op-tag tag-any">OR</span>
+                  <span>Any may hold</span>
+                </div>
+                <div class="palette-block block-not" draggable="true" data-drag-type="logic" data-op="not">
+                  <span class="op-tag tag-not">NOT</span>
+                  <span>Negate block</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="palette-section">
+              <div class="palette-title">Input Conditions <span class="muted">(IF / WHEN)</span></div>
+              <div id="palette-inputs" class="palette-vars-list"></div>
+            </div>
+
+            <div class="palette-section">
+              <div class="palette-title">Output Actions <span class="muted">(THEN)</span></div>
+              <div id="palette-outputs" class="palette-vars-list"></div>
+            </div>
+          </aside>
+
+          <!-- Right Rules Canvas -->
+          <div class="rules-canvas">
+            <div class="canvas-toolbar">
+              <div>
+                <h2>Fuzzy Rules</h2>
+                <p class="muted">Drag conditions, logic containers, and output actions from the palette to build or re-nest rules.</p>
+              </div>
+              <div class="canvas-actions">
+                <button id="btn-add-rule" class="btn btn-primary">+ New Rule</button>
+              </div>
+            </div>
+
+            <!-- Quick Expression Bar -->
+            <div class="expr-bar">
+              <input id="quick-expr-input" type="text" placeholder="Quick-create from expression, e.g.: (food_quality is good or service_quality is good) and not (service_quality is poor)" />
+              <button id="btn-parse-expr" class="btn btn-secondary">Build Blocks from Expression</button>
+            </div>
+
+            <div id="rules-list" class="rules-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VARIABLES & MEMBERSHIP FUNCTIONS -->
+      <section id="tab-variables" class="tab-panel">
+        <div class="variables-layout">
+          <aside class="vars-sidebar">
+            <div class="vars-group">
+              <div class="vars-group-header">
+                <h3>Inputs (Antecedents)</h3>
+                <button id="btn-add-input" class="btn btn-sm btn-primary">+ Add</button>
+              </div>
+              <div id="inputs-list" class="var-nav-list"></div>
+            </div>
+
+            <div class="vars-group">
+              <div class="vars-group-header">
+                <h3>Outputs (Consequents)</h3>
+                <button id="btn-add-output" class="btn btn-sm btn-primary">+ Add</button>
+              </div>
+              <div id="outputs-list" class="var-nav-list"></div>
+            </div>
+
+            <div class="vars-group settings-card">
+              <h3>Engine Settings</h3>
+              <label class="field-label">
+                Default Defuzzification
+                <select id="setting-defuzz" class="select-control full">
+                  <option value="centroid">centroid (Center of Gravity)</option>
+                  <option value="bisector">bisector</option>
+                  <option value="mom">mom (Mean of Maximum)</option>
+                  <option value="som">som (Smallest of Maximum)</option>
+                  <option value="lom">lom (Largest of Maximum)</option>
+                </select>
+              </label>
+              <div class="two-col">
+                <label class="field-label">
+                  Input Res.
+                  <input id="setting-in-res" type="number" min="21" max="501" step="10" />
+                </label>
+                <label class="field-label">
+                  Output Res.
+                  <input id="setting-out-res" type="number" min="21" max="501" step="10" />
+                </label>
+              </div>
+            </div>
+          </aside>
+
+          <div id="variable-editor" class="variable-editor"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LIVE SIMULATOR -->
+      <section id="tab-simulator" class="tab-panel">
+        <div class="sim-layout">
+          <aside class="sim-inputs-panel">
+            <div class="panel-header">
+              <h2>Input State</h2>
+              <button id="btn-sim-reset" class="btn btn-sm btn-ghost">Reset Midpoints</button>
+            </div>
+            <div id="sim-sliders" class="sim-sliders"></div>
+          </aside>
+
+          <div class="sim-outputs-panel">
+            <div id="sim-warnings" class="sim-warnings hidden"></div>
+            <div id="sim-output-cards" class="sim-output-cards"></div>
+            <div id="sim-output-charts" class="sim-output-charts"></div>
+            <div class="sim-rules-card">
+              <div class="panel-header">
+                <h3>Rule Activation Trace</h3>
+                <span class="muted">Sorted by firing strength (Mamdani min/max)</span>
+              </div>
+              <div id="sim-rules-table" class="sim-rules-table"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: YAML & CODE -->
+      <section id="tab-yaml" class="tab-panel">
+        <div class="yaml-layout">
+          <div class="yaml-editor-card">
+            <div class="panel-header">
+              <h2>Unified YAML Configuration</h2>
+              <div class="btn-row">
+                <button id="btn-copy-yaml" class="btn btn-sm btn-ghost">Copy YAML</button>
+                <button id="btn-apply-yaml" class="btn btn-sm btn-primary">Apply YAML to Studio</button>
+              </div>
+            </div>
+            <textarea id="yaml-textarea" class="code-textarea" spellcheck="false"></textarea>
+          </div>
+
+          <div class="code-snippet-card">
+            <div class="panel-header">
+              <h2>Run in Python / CLI</h2>
+              <button id="btn-copy-python" class="btn btn-sm btn-ghost">Copy Python</button>
+            </div>
+            <pre id="python-snippet" class="code-preview"></pre>
+            <div class="panel-header" style="margin-top: 16px;">
+              <h3>CLI Command</h3>
+            </div>
+            <pre id="cli-snippet" class="code-preview"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CSV K-Means Modal -->
+  <div id="csv-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Auto-Fit Input Memberships from CSV (K-Means)</h3>
+        <button id="btn-close-csv" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Upload a numeric CSV dataset. Fuzzy Studio will cluster each column using 1D K-Means and generate ready-to-use membership functions.</p>
+        <div class="field-label">
+          <label for="csv-file-input">CSV File</label>
+          <div class="btn-row">
+            <input id="csv-file-input" type="file" accept=".csv,.txt" style="flex:1;" />
+            <button id="btn-csv-sample" type="button" class="btn btn-sm btn-secondary">Use sample_data.csv</button>
+          </div>
+        </div>
+        <div class="two-col">
+          <label class="field-label">
+            Number of Terms (Clusters)
+            <input id="csv-n-terms" type="number" min="2" max="7" value="3" />
+          </label>
+          <label class="field-label">
+            Membership Function
+            <select id="csv-mf-type" class="select-control full">
+              <option value="trapmf">trapmf (Trapezoidal — Clair default)</option>
+              <option value="trimf">trimf (Triangular)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field-label">
+          Columns (optional, comma-separated; leave empty for all numeric columns)
+          <input id="csv-columns" type="text" placeholder="e.g. temperature, humidity" />
+        </label>
+        <label class="checkbox-label">
+          <input id="csv-replace-inputs" type="checkbox" checked />
+          Replace existing input variables (uncheck to append)
+        </label>
+        <div id="csv-error" class="error-text hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-csv" class="btn btn-ghost">Cancel</button>
+        <button id="btn-run-csv" class="btn btn-primary">Fit Memberships</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script src="static/fuzzy-client.js"></script>
+  <script src="static/app.js"></script>
+</body>
+</html>

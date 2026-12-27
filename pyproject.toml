@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fuzzy-expert-system"
+version = "1.0.0"
+description = "General-purpose Mamdani Fuzzy Expert System powered by scikit-fuzzy, driven by a single YAML configuration file, with K-Means membership fitting, plotting, CLI, and an interactive drag-and-drop Studio UI."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.7",
+    "scikit-fuzzy>=0.4.2",
+    "networkx>=2.6",
+    "packaging>=21.0",
+    "PyYAML>=6.0",
+    "pandas>=1.4",
+    "scikit-learn>=1.1",
+    "matplotlib>=3.5",
+]
+
+[project.optional-dependencies]
+ui = [
+    "fastapi>=0.100",
+    "uvicorn[standard]>=0.23",
+    "python-multipart>=0.0.6",
+]
+dev = [
+    "pytest>=7.0",
+    "httpx>=0.24",
+]
+
+[project.scripts]
+fuzzy-expert = "fuzzy_expert.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fuzzy_expert = ["ui/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

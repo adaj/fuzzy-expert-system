@@ -1,0 +1,87 @@
+name: Tipping Problem
+description: >
+  Classic Mamdani fuzzy expert system for determining a fair restaurant tip (0-25%)
+  based on food quality and service quality (0-10).
+settings:
+  input_resolution: 101
+  output_resolution: 101
+  default_defuzzify_method: centroid
+
+inputs:
+  - name: food_quality
+    range: [0, 10]
+    unit: pts
+    description: Perceived quality of the food from 0 (poor) to 10 (excellent).
+    terms:
+      - name: poor
+        fn: trimf
+        params: [0, 0, 5]
+      - name: average
+        fn: trimf
+        params: [0, 5, 10]
+      - name: good
+        fn: trimf
+        params: [5, 10, 10]
+
+  - name: service_quality
+    range: [0, 10]
+    unit: pts
+    description: Perceived quality of the service from 0 (poor) to 10 (excellent).
+    terms:
+      - name: poor
+        fn: trimf
+        params: [0, 0, 5]
+      - name: average
+        fn: trimf
+        params: [0, 5, 10]
+      - name: good
+        fn: trimf
+        params: [5, 10, 10]
+
+outputs:
+  - name: tip
+    range: [0, 25]
+    unit: "%"
+    defuzzify_method: centroid
+    description: Recommended tip percentage.
+    terms:
+      - name: low
+        fn: trimf
+        params: [0, 0, 13]
+      - name: medium
+        fn: trimf
+        params: [0, 13, 25]
+      - name: high
+        fn: trimf
+        params: [13, 25, 25]
+
+rules:
+  - name: poor_experience
+    description: If food or service is poor, tip is low.
+    when:
+      any:
+        - var: food_quality
+          term: poor
+        - var: service_quality
+          term: poor
+    then:
+      tip: low
+
+  - name: average_service
+    description: If service is average, tip is medium.
+    when:
+      var: service_quality
+      term: average
+    then:
+      tip: medium
+
+  - name: great_experience
+    description: If service or food is good, tip is high.
+    when:
+      any:
+        - var: service_quality
+          term: good
+        - var: food_quality
+          term: good
+    then:
+      tip: high
