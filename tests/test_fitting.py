@@ -6,7 +6,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from fuzzy_expert import FuzzySystem, fit_memberships_from_csv, fit_memberships_from_dataframe
+from fuzzy_expert import (
+    FuzzySystem,
+    fit_memberships_from_csv,
+    fit_memberships_from_dataframe,
+    fit_memberships_from_distribution,
+    load_model,
+)
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 
@@ -56,3 +62,24 @@ def test_fit_trimf_and_degenerate_constant_column():
     assert len(variables) == 2
     assert variables[0].range == (5.0, 6.0)
     assert all(t.fn == "trimf" for t in variables[1].terms)
+
+
+def test_fit_distribution_and_load_model_predict():
+    for dist in ("normal", "bimodal", "skewed", "uniform"):
+        var, diag = fit_memberships_from_distribution(
+            name=f"var_{dist}",
+            min_val=0.0,
+            max_val=100.0,
+            distribution=dist,
+            n_samples=300,
+            n_terms=3,
+            mf_type="trapmf",
+        )
+        assert var.name == f"var_{dist}"
+        assert len(var.terms) == 3
+        assert len(diag["centroids"]) == 3
+        assert len(diag["bins"]) == 24
+
+    model = load_model(EXAMPLES_DIR / "tipping.yml")
+    pred = model.predict({"food_quality": 6.5, "service_quality": 9.8})
+    assert 18.0 < pred["tip"] < 22.0

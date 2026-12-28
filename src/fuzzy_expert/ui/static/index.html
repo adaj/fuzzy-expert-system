@@ -1,289 +1,466 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-palette="celadon">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fuzzy Studio — Universal Fuzzy Expert System</title>
-  <link rel="stylesheet" href="static/styles.css" />
+  <title>Fuzzy Studio — Mamdani Fuzzy Expert System Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Single 52px Precision Topbar -->
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-            <path d="M3 22 L9 7 L15 22" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M10 22 L16 7 L25 22" stroke="#a78bfa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <div class="topbar-left">
+        <!-- Clickable Logo Cycles Themes: Celadon -> Navy -> Crimson -> Grey -->
+        <button id="btn-cycle-palette" class="brand-btn" title="Click logo to switch color palette (Celadon · Navy · Crimson · Grey)">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true">
+            <path d="M2.5 18.5 L7.5 6.5 L12.5 18.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 18.5 L14.5 6.5 L21.5 18.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+            <circle cx="11" cy="14.9" r="2.4" fill="var(--accent)"/>
           </svg>
-        </div>
-        <div>
-          <div class="brand-title">Fuzzy Studio <span id="engine-mode-badge" class="mode-badge">...</span></div>
-          <input id="system-name-input" class="system-name-input" type="text" placeholder="System name..." />
-        </div>
-      </div>
+          <span class="brand-name">Fuzzy Studio</span>
+        </button>
 
-      <div class="topbar-controls">
-        <div class="control-group">
-          <label class="sr-only" for="example-select">Load example</label>
-          <select id="example-select" class="select-control" title="Choose a built-in example"></select>
-          <button id="btn-load-example" class="btn btn-secondary">Load Example</button>
-        </div>
+        <span class="topbar-sep" aria-hidden="true"></span>
 
-        <button id="btn-import-yaml" class="btn btn-ghost" title="Import YAML file">Import YAML</button>
+        <!-- Model & Preset Switcher attached to System Title -->
+        <div class="menu-anchor">
+          <button id="btn-model-menu" class="btn btn-ghost btn-model-trigger" aria-haspopup="menu" aria-expanded="false" title="Switch example model, create blank, or import YAML">
+            <span>Models</span>
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M2.5 4.5 6 8l3.5-3.5"/>
+            </svg>
+          </button>
+          <div id="model-menu" class="popover-menu menu-left hidden" role="menu">
+            <div class="menu-section-label">Built-in Examples</div>
+            <div id="menu-presets-list"></div>
+            <div class="menu-divider"></div>
+            <button class="menu-item" id="btn-new-blank" role="menuitem">New Blank Model</button>
+            <button class="menu-item" id="btn-import-yaml" role="menuitem">Import Model (.yml)…</button>
+          </div>
+        </div>
         <input id="file-import-yaml" type="file" accept=".yml,.yaml" hidden />
 
-        <button id="btn-open-csv" class="btn btn-ghost" title="Auto-generate input memberships from CSV via K-Means">Fit CSV (K-Means)</button>
-        <button id="btn-export-yaml" class="btn btn-primary" title="Download unified YAML configuration">Export YAML</button>
+        <input id="system-name-input" class="system-name-input" type="text" placeholder="Untitled Model" aria-label="Model name" title="Click to rename model" />
+      </div>
 
-        <button id="status-pill" class="status-pill valid" title="Click to inspect validation details">
+      <!-- Center Linear Authoring Flow: Variables -> Rules -> Simulate -->
+      <nav class="view-switcher" role="tablist" aria-label="Workspace views">
+        <button class="view-btn" data-view="variables" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M1.5 13h13"/>
+            <path d="M2 12.5 L5.5 4 L9.5 12.5"/>
+            <path d="M6.5 12.5 L10.5 4 L14 12.5" opacity="0.5"/>
+          </svg>
+          <span>Variables</span>
+          <span class="count-tag" id="badge-vars">0</span>
+        </button>
+        <button class="view-btn active" data-view="rules" role="tab" aria-selected="true">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="1.5" y="2.5" width="5" height="4" rx="1"/>
+            <rect x="9.5" y="2.5" width="5" height="4" rx="1"/>
+            <rect x="5.5" y="9.5" width="5" height="4" rx="1"/>
+            <path d="M4 6.5v1.5h8V6.5M8 8v1.5"/>
+          </svg>
+          <span>Rules</span>
+          <span class="count-tag" id="badge-rules">0</span>
+        </button>
+        <button class="view-btn" data-view="simulator" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M2 4.5h12M2 8h12M2 11.5h12"/>
+            <circle cx="5.5" cy="4.5" r="1.6" fill="var(--bg-surface)"/>
+            <circle cx="10.5" cy="8" r="1.6" fill="var(--bg-surface)"/>
+            <circle cx="7" cy="11.5" r="1.6" fill="var(--bg-surface)"/>
+          </svg>
+          <span>Simulate</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility Cluster -->
+      <div class="topbar-right">
+        <button id="btn-toggle-dock" class="btn btn-ghost" title="Toggle side test panel">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
+            <path d="M10 2.5v11"/>
+          </svg>
+          <span class="btn-label">Test</span>
+        </button>
+
+        <button id="btn-open-code" class="btn btn-ghost" title="View YAML, Python load_model() snippet & CLI">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/>
+          </svg>
+          <span class="btn-label">Code</span>
+        </button>
+
+        <button id="btn-export-yaml" class="btn btn-primary" title="Export portable model (.yml) for Python">Export .yml</button>
+
+        <!-- Quiet Overflow Menu (Settings, Theme, Palette, Engine) -->
+        <div class="menu-anchor">
+          <button id="btn-more-menu" class="icon-btn" aria-haspopup="menu" aria-expanded="false" title="Settings & appearance">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <circle cx="3.5" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.5" cy="8" r="1.25"/>
+            </svg>
+          </button>
+          <div id="more-menu" class="popover-menu hidden" role="menu">
+            <div class="menu-section-label">Color Palette</div>
+            <div class="palette-swatches-row" id="menu-palette-swatches">
+              <button class="palette-dot-btn" data-palette="celadon" title="Celadon"><span style="background:#256c5e"></span>Celadon</button>
+              <button class="palette-dot-btn" data-palette="navy" title="Navy"><span style="background:#1d4278"></span>Navy</button>
+              <button class="palette-dot-btn" data-palette="crimson" title="Crimson"><span style="background:#9f1c34"></span>Crimson</button>
+              <button class="palette-dot-btn" data-palette="grey" title="Grey"><span style="background:#374151"></span>Grey</button>
+            </div>
+            <div class="menu-divider"></div>
+            <button class="menu-item" id="btn-theme-toggle" role="menuitem">
+              <span>Appearance</span>
+              <span id="theme-mode-text" class="muted">Light</span>
+            </button>
+            <button class="menu-item" id="btn-open-settings" role="menuitem">Engine Settings…</button>
+            <div class="menu-divider"></div>
+            <div class="menu-meta">Engine: <span id="engine-mode-label" class="mono">detecting…</span></div>
+          </div>
+        </div>
+
+        <button id="status-trigger" class="status-indicator valid" title="Model valid">
           <span class="status-dot"></span>
           <span id="status-text">Valid</span>
         </button>
       </div>
     </header>
 
-    <!-- Validation Drawer (shown when clicking status pill or when invalid) -->
-    <div id="validation-banner" class="validation-banner hidden">
-      <div class="validation-header">
-        <strong>Configuration Validation Issues</strong>
-        <button id="btn-close-validation" class="icon-btn" aria-label="Close">&times;</button>
+    <!-- Persistent Actionable Validation Bar (stays open while fixing issues!) -->
+    <div id="validation-bar" class="validation-bar hidden">
+      <div class="validation-bar-head">
+        <strong id="validation-bar-title">Validation Issues</strong>
+        <button id="btn-close-validation" class="icon-btn" aria-label="Hide validation bar">&times;</button>
       </div>
-      <ul id="validation-list"></ul>
+      <ul id="validation-list" class="validation-list"></ul>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="tabbar" role="tablist">
-      <button class="tab-btn active" data-tab="rules" role="tab">
-        <span class="tab-icon">&#9881;</span> Rule Builder <span class="tab-badge" id="badge-rules">0</span>
-      </button>
-      <button class="tab-btn" data-tab="variables" role="tab">
-        <span class="tab-icon">&#8767;</span> Variables &amp; MFs <span class="tab-badge" id="badge-vars">0</span>
-      </button>
-      <button class="tab-btn" data-tab="simulator" role="tab">
-        <span class="tab-icon">&#9654;</span> Live Simulator
-      </button>
-      <button class="tab-btn" data-tab="yaml" role="tab">
-        <span class="tab-icon">&lt;/&gt;</span> YAML &amp; Python
-      </button>
-    </nav>
+    <!-- Workbench Shell -->
+    <div id="workbench" class="workbench">
+      <main class="main-pane">
+        <!-- VIEW 1: VARIABLES & MEMBERSHIPS -->
+        <section id="view-variables" class="view-panel">
+          <div class="variables-layout">
+            <aside class="vars-rail">
+              <div class="vars-rail-top">
+                <button id="btn-open-kmeans" class="btn btn-accent-soft full-btn">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M2 13V9M5.5 13V5M9 13V7M12.5 13V3"/>
+                  </svg>
+                  <span>Auto-Fit via K-Means…</span>
+                </button>
+              </div>
 
-    <!-- Main Workspace -->
-    <main class="workspace">
-      <!-- TAB 1: DRAG-AND-DROP RULE BUILDER -->
-      <section id="tab-rules" class="tab-panel active">
-        <div class="rules-layout">
-          <!-- Left Draggable Palette -->
-          <aside class="palette-panel">
-            <div class="palette-section">
-              <div class="palette-title">Logic Containers</div>
-              <p class="palette-hint">Drag onto any rule or inside another container to nest logic.</p>
-              <div class="palette-logic-grid">
-                <div class="palette-block block-all" draggable="true" data-drag-type="logic" data-op="all">
-                  <span class="op-tag tag-all">AND</span>
-                  <span>All must hold</span>
+              <div class="vars-rail-group">
+                <div class="vars-rail-header">
+                  <span class="rail-eyebrow">Inputs</span>
+                  <button id="btn-add-input" class="icon-btn" title="Add input variable">+</button>
                 </div>
-                <div class="palette-block block-any" draggable="true" data-drag-type="logic" data-op="any">
-                  <span class="op-tag tag-any">OR</span>
-                  <span>Any may hold</span>
+                <div id="inputs-list" class="var-nav-list"></div>
+              </div>
+
+              <div class="vars-rail-group">
+                <div class="vars-rail-header">
+                  <span class="rail-eyebrow">Outputs</span>
+                  <button id="btn-add-output" class="icon-btn" title="Add output variable">+</button>
                 </div>
-                <div class="palette-block block-not" draggable="true" data-drag-type="logic" data-op="not">
-                  <span class="op-tag tag-not">NOT</span>
-                  <span>Negate block</span>
+                <div id="outputs-list" class="var-nav-list"></div>
+              </div>
+            </aside>
+
+            <div id="variable-editor" class="variable-editor"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: RULES -->
+        <section id="view-rules" class="view-panel active">
+          <div id="rules-layout" class="rules-layout">
+            <!-- Compact Collapsible Palette Rail with IF / THEN Tabs -->
+            <aside id="palette-rail" class="palette-rail">
+              <div class="rail-section">
+                <div class="rail-header-row">
+                  <span class="rail-eyebrow">Blocks</span>
+                  <button id="btn-hide-palette" class="icon-btn" title="Hide block palette">«</button>
+                </div>
+                <div class="logic-strip">
+                  <button class="logic-token token-all" draggable="true" data-drag-type="logic" data-op="all" title="Drag or click to add AND group">AND</button>
+                  <button class="logic-token token-any" draggable="true" data-drag-type="logic" data-op="any" title="Drag or click to add OR group">OR</button>
+                  <button class="logic-token token-not" draggable="true" data-drag-type="logic" data-op="not" title="Drag or click to add NOT group">NOT</button>
                 </div>
               </div>
-            </div>
 
-            <div class="palette-section">
-              <div class="palette-title">Input Conditions <span class="muted">(IF / WHEN)</span></div>
-              <div id="palette-inputs" class="palette-vars-list"></div>
-            </div>
-
-            <div class="palette-section">
-              <div class="palette-title">Output Actions <span class="muted">(THEN)</span></div>
-              <div id="palette-outputs" class="palette-vars-list"></div>
-            </div>
-          </aside>
-
-          <!-- Right Rules Canvas -->
-          <div class="rules-canvas">
-            <div class="canvas-toolbar">
-              <div>
-                <h2>Fuzzy Rules</h2>
-                <p class="muted">Drag conditions, logic containers, and output actions from the palette to build or re-nest rules.</p>
+              <div class="palette-tabs">
+                <button class="palette-tab active" data-ptab="inputs">IF Inputs</button>
+                <button class="palette-tab" data-ptab="outputs">THEN Outputs</button>
               </div>
-              <div class="canvas-actions">
-                <button id="btn-add-rule" class="btn btn-primary">+ New Rule</button>
+
+              <div class="rail-search">
+                <input id="palette-search" type="text" placeholder="Filter terms…" aria-label="Filter palette terms" />
               </div>
-            </div>
 
-            <!-- Quick Expression Bar -->
-            <div class="expr-bar">
-              <input id="quick-expr-input" type="text" placeholder="Quick-create from expression, e.g.: (food_quality is good or service_quality is good) and not (service_quality is poor)" />
-              <button id="btn-parse-expr" class="btn btn-secondary">Build Blocks from Expression</button>
-            </div>
-
-            <div id="rules-list" class="rules-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: VARIABLES & MEMBERSHIP FUNCTIONS -->
-      <section id="tab-variables" class="tab-panel">
-        <div class="variables-layout">
-          <aside class="vars-sidebar">
-            <div class="vars-group">
-              <div class="vars-group-header">
-                <h3>Inputs (Antecedents)</h3>
-                <button id="btn-add-input" class="btn btn-sm btn-primary">+ Add</button>
+              <div class="rail-scroll">
+                <div id="palette-inputs" class="palette-groups"></div>
+                <div id="palette-outputs" class="palette-groups hidden"></div>
               </div>
-              <div id="inputs-list" class="var-nav-list"></div>
-            </div>
+            </aside>
 
-            <div class="vars-group">
-              <div class="vars-group-header">
-                <h3>Outputs (Consequents)</h3>
-                <button id="btn-add-output" class="btn btn-sm btn-primary">+ Add</button>
+            <!-- Wide, Calm Rules Canvas -->
+            <div class="rules-column">
+              <div class="rules-toolbar">
+                <div class="toolbar-left">
+                  <button id="btn-show-palette" class="btn btn-sm btn-ghost hidden" title="Show drag-and-drop block palette">» Blocks</button>
+                  <input id="rules-filter-input" class="rules-filter" type="text" placeholder="Filter rules…" aria-label="Filter rules" />
+                </div>
+                <div class="toolbar-actions">
+                  <button id="btn-undo" class="icon-btn hidden" title="Undo (Cmd/Ctrl+Z)">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5H10a3.5 3.5 0 1 1 0 7H7"/><path d="M6 4 3.5 6.5 6 9"/></svg>
+                  </button>
+                  <button id="btn-redo" class="icon-btn hidden" title="Redo (Cmd/Ctrl+Shift+Z)">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 6.5H6a3.5 3.5 0 1 0 0 7h3"/><path d="M10 4l2.5 2.5L10 9"/></svg>
+                  </button>
+                  <button id="btn-collapse-all" class="btn btn-sm btn-ghost">Collapse all</button>
+                  <button id="btn-add-rule" class="btn btn-sm btn-primary">+ New Rule</button>
+                </div>
               </div>
-              <div id="outputs-list" class="var-nav-list"></div>
-            </div>
 
-            <div class="vars-group settings-card">
-              <h3>Engine Settings</h3>
-              <label class="field-label">
-                Default Defuzzification
-                <select id="setting-defuzz" class="select-control full">
-                  <option value="centroid">centroid (Center of Gravity)</option>
-                  <option value="bisector">bisector</option>
-                  <option value="mom">mom (Mean of Maximum)</option>
-                  <option value="som">som (Smallest of Maximum)</option>
-                  <option value="lom">lom (Largest of Maximum)</option>
-                </select>
-              </label>
-              <div class="two-col">
-                <label class="field-label">
-                  Input Res.
-                  <input id="setting-in-res" type="number" min="21" max="501" step="10" />
-                </label>
-                <label class="field-label">
-                  Output Res.
-                  <input id="setting-out-res" type="number" min="21" max="501" step="10" />
-                </label>
-              </div>
-            </div>
-          </aside>
-
-          <div id="variable-editor" class="variable-editor"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: LIVE SIMULATOR -->
-      <section id="tab-simulator" class="tab-panel">
-        <div class="sim-layout">
-          <aside class="sim-inputs-panel">
-            <div class="panel-header">
-              <h2>Input State</h2>
-              <button id="btn-sim-reset" class="btn btn-sm btn-ghost">Reset Midpoints</button>
-            </div>
-            <div id="sim-sliders" class="sim-sliders"></div>
-          </aside>
-
-          <div class="sim-outputs-panel">
-            <div id="sim-warnings" class="sim-warnings hidden"></div>
-            <div id="sim-output-cards" class="sim-output-cards"></div>
-            <div id="sim-output-charts" class="sim-output-charts"></div>
-            <div class="sim-rules-card">
-              <div class="panel-header">
-                <h3>Rule Activation Trace</h3>
-                <span class="muted">Sorted by firing strength (Mamdani min/max)</span>
-              </div>
-              <div id="sim-rules-table" class="sim-rules-table"></div>
+              <div id="rules-list" class="rules-list"></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- TAB 4: YAML & CODE -->
-      <section id="tab-yaml" class="tab-panel">
-        <div class="yaml-layout">
-          <div class="yaml-editor-card">
-            <div class="panel-header">
-              <h2>Unified YAML Configuration</h2>
-              <div class="btn-row">
-                <button id="btn-copy-yaml" class="btn btn-sm btn-ghost">Copy YAML</button>
-                <button id="btn-apply-yaml" class="btn btn-sm btn-primary">Apply YAML to Studio</button>
+        <!-- VIEW 3: FULL SIMULATOR -->
+        <section id="view-simulator" class="view-panel">
+          <div class="sim-full-layout">
+            <aside class="sim-inputs-rail">
+              <div class="pane-header">
+                <h2>Inputs</h2>
+                <button id="btn-sim-reset" class="btn btn-sm btn-ghost">Reset</button>
+              </div>
+              <div id="sim-sliders" class="sim-sliders"></div>
+            </aside>
+
+            <div class="sim-results-col">
+              <div id="sim-warnings" class="sim-warnings hidden"></div>
+              <div id="sim-output-grid" class="sim-output-grid"></div>
+              <div id="sim-idle-outputs" class="idle-outputs-strip hidden"></div>
+
+              <div class="trace-sheet">
+                <div class="pane-header">
+                  <h3>Rule Activation Trace</h3>
+                  <button id="btn-trace-toggle" class="btn btn-sm btn-ghost"></button>
+                </div>
+                <div id="sim-rules-table" class="sim-rules-table"></div>
               </div>
             </div>
-            <textarea id="yaml-textarea" class="code-textarea" spellcheck="false"></textarea>
           </div>
+        </section>
+      </main>
 
-          <div class="code-snippet-card">
-            <div class="panel-header">
-              <h2>Run in Python / CLI</h2>
-              <button id="btn-copy-python" class="btn btn-sm btn-ghost">Copy Python</button>
-            </div>
-            <pre id="python-snippet" class="code-preview"></pre>
-            <div class="panel-header" style="margin-top: 16px;">
-              <h3>CLI Command</h3>
-            </div>
-            <pre id="cli-snippet" class="code-preview"></pre>
+      <!-- Side Test Dock (Outputs Pinned on Top + Rule-Scoped Inputs Below!) -->
+      <aside id="sim-dock" class="sim-dock" aria-label="Live Test Panel">
+        <div class="dock-header">
+          <span class="rail-eyebrow">Live Test</span>
+          <div class="btn-row">
+            <button id="btn-dock-reset" class="mini-text-btn">Reset</button>
+            <button id="btn-dock-expand" class="mini-text-btn" title="Open full Simulate view">Expand ↗</button>
+            <button id="btn-dock-close" class="icon-btn" aria-label="Close test panel">&times;</button>
           </div>
         </div>
-      </section>
-    </main>
+
+        <!-- Pinned Outputs (ALWAYS visible while dragging inputs!) -->
+        <div class="dock-outputs-pinned">
+          <div class="dock-sublabel">Outputs</div>
+          <div id="dock-outputs" class="dock-outputs"></div>
+        </div>
+
+        <!-- Scrollable Inputs with Optional Rule-Scope Filter -->
+        <div class="dock-inputs-wrap">
+          <div class="dock-inputs-bar">
+            <span class="dock-sublabel" style="margin:0;">Inputs</span>
+            <button id="btn-dock-scope" class="mini-text-btn hidden" title="Filter inputs to those used by the selected rule"></button>
+          </div>
+          <div id="dock-inputs" class="dock-inputs"></div>
+        </div>
+      </aside>
+    </div>
   </div>
 
-  <!-- CSV K-Means Modal -->
-  <div id="csv-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
+  <!-- Slide-Over Code Drawer (YAML | Python | CLI) -->
+  <div id="code-drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="code-drawer" class="code-drawer hidden" role="dialog" aria-modal="true" aria-label="Code and Export">
+    <div class="drawer-header">
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-code-tab="yaml">Model YAML</button>
+        <button class="drawer-tab" data-code-tab="python">Python API</button>
+        <button class="drawer-tab" data-code-tab="cli">CLI</button>
+      </div>
+      <div class="btn-row">
+        <span id="yaml-dirty-tag" class="dirty-tag hidden">Unsaved</span>
+        <button id="btn-copy-code" class="btn btn-sm btn-ghost">Copy</button>
+        <button id="btn-apply-yaml" class="btn btn-sm btn-primary">Apply YAML</button>
+        <button id="btn-close-code" class="icon-btn" aria-label="Close code drawer">&times;</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <div id="code-panel-yaml" class="code-panel active">
+        <textarea id="yaml-textarea" class="code-textarea" spellcheck="false"></textarea>
+      </div>
+      <div id="code-panel-python" class="code-panel">
+        <pre id="python-snippet" class="code-preview"></pre>
+      </div>
+      <div id="code-panel-cli" class="code-panel">
+        <pre id="cli-snippet" class="code-preview"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shared Inline Popover Menu (AST + Add / Group ··· / Rule ··· / + Output) -->
+  <div id="inline-popover" class="popover-menu inline-popover hidden"></div>
+
+  <!-- Engine Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
       <div class="modal-header">
-        <h3>Auto-Fit Input Memberships from CSV (K-Means)</h3>
-        <button id="btn-close-csv" class="icon-btn">&times;</button>
+        <h3>Engine Settings</h3>
+        <button id="btn-close-settings" class="icon-btn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="muted">Upload a numeric CSV dataset. Fuzzy Studio will cluster each column using 1D K-Means and generate ready-to-use membership functions.</p>
-        <div class="field-label">
-          <label for="csv-file-input">CSV File</label>
-          <div class="btn-row">
-            <input id="csv-file-input" type="file" accept=".csv,.txt" style="flex:1;" />
-            <button id="btn-csv-sample" type="button" class="btn btn-sm btn-secondary">Use sample_data.csv</button>
-          </div>
-        </div>
+        <label class="field-label">
+          Default Defuzzification Method
+          <select id="setting-defuzz" class="select-control full">
+            <option value="centroid">Centroid (Center of Gravity)</option>
+            <option value="bisector">Bisector (Equal Area)</option>
+            <option value="mom">Mean of Maximum (mom)</option>
+            <option value="som">Smallest of Maximum (som)</option>
+            <option value="lom">Largest of Maximum (lom)</option>
+          </select>
+        </label>
         <div class="two-col">
           <label class="field-label">
-            Number of Terms (Clusters)
-            <input id="csv-n-terms" type="number" min="2" max="7" value="3" />
+            Input Grid Resolution
+            <input id="setting-in-res" type="number" min="21" max="501" step="10" />
           </label>
           <label class="field-label">
-            Membership Function
-            <select id="csv-mf-type" class="select-control full">
-              <option value="trapmf">trapmf (Trapezoidal — Clair default)</option>
-              <option value="trimf">trimf (Triangular)</option>
-            </select>
+            Output Grid Resolution
+            <input id="setting-out-res" type="number" min="21" max="501" step="10" />
           </label>
         </div>
-        <label class="field-label">
-          Columns (optional, comma-separated; leave empty for all numeric columns)
-          <input id="csv-columns" type="text" placeholder="e.g. temperature, humidity" />
-        </label>
-        <label class="checkbox-label">
-          <input id="csv-replace-inputs" type="checkbox" checked />
-          Replace existing input variables (uncheck to append)
-        </label>
-        <div id="csv-error" class="error-text hidden"></div>
       </div>
       <div class="modal-footer">
-        <button id="btn-cancel-csv" class="btn btn-ghost">Cancel</button>
-        <button id="btn-run-csv" class="btn btn-primary">Fit Memberships</button>
+        <button id="btn-done-settings" class="btn btn-primary">Done</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="toast hidden"></div>
+  <!-- Unified K-Means Membership Fitting Modal (Simulate Distribution | Upload CSV) -->
+  <div id="kmeans-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>Auto-Fit Memberships via K-Means</h3>
+        <button id="btn-close-kmeans" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-tabs-bar">
+        <button class="modal-tab active" data-kmtab="simulate">Simulate Distribution</button>
+        <button class="modal-tab" data-kmtab="csv">Upload CSV Dataset</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab A: Simulate Prior Distribution -->
+        <div id="km-panel-simulate" class="km-panel active">
+          <p class="modal-desc">Generate calibrated membership curves from a simulated prior distribution using 1D K-Means clustering.</p>
+          <div class="three-col">
+            <label class="field-label">
+              Variable Name
+              <input id="sim-dist-name" type="text" value="sensor_value" />
+            </label>
+            <label class="field-label">
+              Range Min
+              <input id="sim-dist-min" type="number" step="any" value="0" />
+            </label>
+            <label class="field-label">
+              Range Max
+              <input id="sim-dist-max" type="number" step="any" value="100" />
+            </label>
+          </div>
+          <div class="four-col">
+            <label class="field-label">
+              Prior Distribution
+              <select id="sim-dist-type" class="select-control full">
+                <option value="normal">Normal (Bell)</option>
+                <option value="bimodal">Bimodal (Two Peaks)</option>
+                <option value="skewed">Right-Skewed</option>
+                <option value="uniform">Uniform</option>
+              </select>
+            </label>
+            <label class="field-label">
+              Samples
+              <input id="sim-dist-samples" type="number" min="50" max="5000" step="50" value="500" />
+            </label>
+            <label class="field-label">
+              Terms (Clusters)
+              <input id="sim-dist-terms" type="number" min="2" max="6" value="3" />
+            </label>
+            <label class="field-label">
+              Curve Shape
+              <select id="sim-dist-mf" class="select-control full">
+                <option value="trapmf">Trapezoidal</option>
+                <option value="trimf">Triangular</option>
+              </select>
+            </label>
+          </div>
+          <div id="sim-dist-preview" class="dist-preview-box"></div>
+        </div>
+
+        <!-- Tab B: Upload CSV -->
+        <div id="km-panel-csv" class="km-panel">
+          <p class="modal-desc">Cluster numeric columns from a historical CSV dataset via 1D K-Means.</p>
+          <div class="field-label">
+            <label for="csv-file-input">CSV Dataset</label>
+            <div class="btn-row">
+              <input id="csv-file-input" type="file" accept=".csv,.txt" style="flex:1;" />
+              <button id="btn-csv-sample" type="button" class="btn btn-sm btn-ghost">Use sample_data.csv</button>
+            </div>
+          </div>
+          <div class="two-col">
+            <label class="field-label">
+              Terms per Variable
+              <input id="csv-n-terms" type="number" min="2" max="6" value="3" />
+            </label>
+            <label class="field-label">
+              Curve Shape
+              <select id="csv-mf-type" class="select-control full">
+                <option value="trapmf">Trapezoidal (trapmf)</option>
+                <option value="trimf">Triangular (trimf)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field-label">
+            Columns (optional, comma-separated)
+            <input id="csv-columns" type="text" placeholder="Leave blank for all numeric columns" />
+          </label>
+          <label class="checkbox-label">
+            <input id="csv-replace-inputs" type="checkbox" checked />
+            Replace existing input variables
+          </label>
+        </div>
+
+        <div id="km-error" class="error-text hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-kmeans" class="btn btn-ghost">Cancel</button>
+        <button id="btn-run-kmeans" class="btn btn-primary">Add Fitted Variable</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
-  <script src="static/fuzzy-client.js"></script>
-  <script src="static/app.js"></script>
+  <script src="static/fuzzy-client.js?v=3"></script>
+  <script src="static/app.js?v=3"></script>
 </body>
 </html>

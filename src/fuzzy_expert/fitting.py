@@ -199,3 +199,74 @@ def fit_memberships_from_csv(
         random_state=random_state,
         save_plots_dir=save_plots_dir,
     )
+
+
+def fit_memberships_from_distribution(
+    name: str,
+    min_val: float = 0.0,
+    max_val: float = 100.0,
+    distribution: str = "normal",
+    n_samples: int = 500,
+    n_terms: int = 3,
+    term_names: Optional[Sequence[str]] = None,
+    mf_type: str = "trapmf",
+    random_state: int = 42,
+) -> Tuple[VariableConfig, Dict[str, Any]]:
+    """Simulate a 1D prior distribution and fit fuzzy memberships via K-Means.
+
+    Supported distributions: 'normal', 'bimodal', 'skewed', 'uniform'.
+    Returns `(VariableConfig, diagnostics)` with centroids and histogram bins.
+    """
+    lo, hi = float(min_val), float(max_val)
+    if lo >= hi:
+        raise ValueError("min_val must be strictly less than max_val.")
+    if n_terms < 2:
+        raise ValueError("n_terms must be >= 2.")
+    n_samples = max(20, min(10000, int(n_samples)))
+
+    rng = np.random.default_rng(random_state)
+    span = hi - lo
+    dist = distribution.lower().strip()
+
+    if dist == "normal":
+        samples = rng.normal(loc=lo + 0.5 * span, scale=0.18 * span, size=n_samples)
+    elif dist == "bimodal":
+        half = n_samples // 2
+        s1 = rng.normal(loc=lo + 0.28 * span, scale=0.11 * span, size=half)
+        s2 = rng.normal(loc=lo + 0.72 * span, scale=0.11 * span, size=n_samples - half)
+        samples = np.concatenate([s1, s2])
+    elif dist == "skewed":
+        raw = rng.exponential(scale=1.0, size=n_samples)
+        raw = raw / (np.percentile(raw, 99) + 1e-9)
+        samples = lo + raw * span
+    elif dist == "uniform":
+        samples = rng.uniform(lo, hi, size=n_samples)
+    else:
+        raise ValueError(
+            f"Unsupported distribution '{distribution}'. Use: normal, bimodal, skewed, uniform."
+        )
+
+    samples = np.clip(samples, lo, hi)
+    names = list(term_names) if term_names is not None else default_term_names(n_terms)
+    centroids, labels = _compute_centroids(samples, n_terms=n_terms, random_state=random_state)
+    terms = _build_terms_from_centroids(lo=lo, hi=hi, centroids=centroids, names=names, mf_type=mf_type)
+
+    variable = VariableConfig(name=name.strip() or "variable", range=(lo, hi), terms=terms)
+
+    n_bins = 24
+    edges = np.linspace(lo, hi, n_bins + 1)
+    bin_counts: List[Dict[str, Any]] = []
+    for b in range(n_bins):
+        left, right = float(edges[b]), float(edges[b + 1])
+        mask = (samples >= left) & (samples <= right if b == n_bins - 1 else samples < right)
+        count = int(np.sum(mask))
+        cluster = int(np.bincount(labels[mask]).argmax()) if count > 0 else 0
+        bin_counts.append({"x0": left, "x1": right, "count": count, "cluster": cluster})
+
+    diagnostics = {
+        "distribution": dist,
+        "n_samples": n_samples,
+        "centroids": [round(float(c), 4) for c in centroids],
+        "bins": bin_counts,
+    }
+    return variable, diagnostics

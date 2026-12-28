@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from fuzzy_expert.engine import DetailedInferenceResult, FuzzySystem
-from fuzzy_expert.fitting import fit_memberships_from_csv, fit_memberships_from_dataframe
+from fuzzy_expert.engine import DetailedInferenceResult, FuzzySystem, load_model
+from fuzzy_expert.fitting import (
+    fit_memberships_from_csv,
+    fit_memberships_from_dataframe,
+    fit_memberships_from_distribution,
+)
 from fuzzy_expert.rules import format_rule_expression, parse_rule_expression
 from fuzzy_expert.schema import (
     SUPPORTED_DEFUZZ_METHODS,
@@ -29,7 +33,9 @@ __all__ = [
     "VariableConfig",
     "fit_memberships_from_csv",
     "fit_memberships_from_dataframe",
+    "fit_memberships_from_distribution",
     "format_rule_expression",
+    "load_model",
     "parse_rule_expression",
 ]
 

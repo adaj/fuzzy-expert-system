@@ -69,3 +69,12 @@ def test_studio_api_endpoints():
     )
     assert r_csv.status_code == 200
     assert len(r_csv.json()["inputs"]) == 3
+
+    # Simulated distribution K-Means fitting
+    r_dist = client.post(
+        "/api/fit-distribution",
+        json={"name": "latency", "min_val": 0, "max_val": 500, "distribution": "bimodal", "n_terms": 3},
+    )
+    assert r_dist.status_code == 200
+    assert r_dist.json()["variable"]["name"] == "latency"
+    assert len(r_dist.json()["diagnostics"]["bins"]) == 24

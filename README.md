@@ -1,29 +1,48 @@
-# Fuzzy Expert System
+# Fuzzy Expert System & Fuzzy Studio
 
-A general-purpose **Mamdani Fuzzy Expert System** library, CLI, and interactive **Drag-and-Drop Fuzzy Studio**, powered by [`scikit-fuzzy`](https://pythonhosted.org/scikit-fuzzy/) and driven by a **single unified YAML configuration file**.
+A next-generation **Mamdani Fuzzy Expert System** library, CLI, and interactive **Fuzzy Studio** workbench — powered by [`scikit-fuzzy`](https://pythonhosted.org/scikit-fuzzy/) and driven by a **single portable YAML model file**.
 
-**Live Interactive Studio (GitHub Pages):** `https://adaj.github.io/fuzzy-expert-system/`
+Design membership functions visually (or calibrate them via **K-Means** from CSV datasets or simulated prior distributions), compose transparent `IF / THEN` rules with drag-and-drop blocks, simulate cause-and-effect in real time, and **export a `.yml` model** that loads directly into Python in 2 lines of code.
 
-*(Runs 100% in the browser via a client-side Mamdani engine validated for numerical parity against `scikit-fuzzy` — and automatically switches to the local Python `scikit-fuzzy` backend when launched via `fuzzy-expert ui`.)*
+**Live Interactive Studio (GitHub Pages):** **[https://adaj.github.io/fuzzy-expert-system/](https://adaj.github.io/fuzzy-expert-system/)**
 
-## Features
+*(Runs 100% in the browser with a client-side Mamdani engine validated for numerical parity against `scikit-fuzzy`, and automatically uses the local Python `scikit-fuzzy` backend when launched with `fuzzy-expert ui`.)*
 
-- **Single-file YAML configuration**: define inputs, outputs, membership functions, defuzzification methods, and rules in one portable `.yml` file.
-- **Powered by `scikit-fuzzy`**: supports all 6 membership functions (`trimf`, `trapmf`, `gaussmf`, `gbellmf`, `smf`, `zmf`) and all 5 defuzzification methods (`centroid`, `bisector`, `mom`, `som`, `lom`).
-- **Expressive, domain-agnostic rules**:
-  - Nested boolean AST (`all` / `any` / `not` / `{var, term}`) mapping 1-to-1 with visual drag-and-drop blocks.
-  - Readable string DSL (`"(service_quality is good or food_quality is good) and not (price is high)"`).
-  - Full support for **multiple consequents per rule** and graceful fallback when no rule fires.
-- **Interactive Fuzzy Studio (`fuzzy-expert ui`)**:
-  - Visual variable & membership function editor with real-time SVG curves.
-  - **Drag-and-Drop Rule Builder** for nesting `AND`, `OR`, `NOT`, input conditions, and output actions.
-  - **Live Simulator** with input sliders, fuzzification badges, aggregated defuzzification plots, and rule firing trace.
-  - Two-way YAML editor + CSV K-Means wizard.
-- **Data-driven K-Means membership fitting**: automatically generate trapezoidal or triangular input membership functions directly from any CSV dataset.
-- **Built-in examples**:
-  - [`examples/tipping.yml`](examples/tipping.yml) — Classic Mamdani tipping problem.
-  - [`examples/sendai_train.yml`](examples/sendai_train.yml) — Fuzzy Automatic Train Operation (ATO) controller inspired by Japan's Sendai Subway.
-  - [`examples/clair_apt_base.yml`](examples/clair_apt_base.yml) — Multi-variable, multi-output triggering system with `som` defuzzification and suppression rules.
+![Fuzzy Studio Live Simulator — Sendai Subway Fuzzy Train Controller](docs/screenshots/studio_simulate.png)
+
+---
+
+## Visual Tour of Fuzzy Studio
+
+The workbench follows a linear authoring flow — **Variables → Rules → Simulate → Export `.yml`** — with 4 curated color palettes (**Celadon**, **Navy**, **Crimson**, **Grey**) that you can cycle anytime by **clicking the Fuzzy Studio logo** in the top-left corner (plus optional Dark Mode under `···`).
+
+### 1. Variables & Interactive Membership Curves
+Sculpt membership functions (`Triangular`, `Trapezoidal`, `Gaussian`, `Bell`, `S-Curve`, `Z-Curve`) by **dragging vertices directly on the SVG canvas** (with magnetic alignment snapping between neighboring terms) or editing clean single-row parameters.
+
+![Variables and Interactive Membership Curves](docs/screenshots/studio_variables.png)
+
+### 2. Data-Driven K-Means Membership Fitting (Simulated Priors & CSV)
+Calibrate input membership functions automatically using 1D K-Means clustering — either from a **historical CSV dataset** or from **simulated prior distributions** (`Normal`, `Bimodal`, `Right-Skewed`, `Uniform`) with a live cluster histogram, centroids, and overlaid curve preview.
+
+![Auto-Fit Memberships via K-Means with Simulated Bimodal Distribution](docs/screenshots/studio_kmeans.png)
+
+### 3. Visual Drag-and-Drop Rule Builder & Live Test Panel
+Author arbitrarily nested `AND` / `OR` / `NOT` rules via drag-and-drop blocks, inline term switchers, or per-rule text mode. Larger rulebases automatically open in a scannable accordion view with live firing bars, and the collapsible **Live Test** panel pins outputs at the top while letting you scope inputs to the active rule.
+
+![Visual Rule Builder and Pinned Live Test Panel — Clair APT-Base](docs/screenshots/studio_rules.png)
+
+### 4. Real-Time Mamdani Simulator
+Scrub directly across each input's mini membership curve (or use keyboard arrows `←`/`→`), inspect the 45° hatched Mamdani aggregated output curve and defuzzified value, and trace exactly which rules fired — clicking any rule jumps straight to it in the Rule Builder.
+
+---
+
+## Built-in Models
+
+| Model | File | Inputs / Outputs / Rules | Highlights |
+|---|---|---|---|
+| **Tipping Problem** | [`examples/tipping.yml`](examples/tipping.yml) | 2 in · 1 out · 3 rules | Classic Mamdani tutorial (`trimf`, `centroid`) |
+| **Sendai Subway Train Controller** | [`examples/sendai_train.yml`](examples/sendai_train.yml) | 3 in · 1 out · 12 rules | Bipolar traction/braking (`-100%` to `+100%`) inspired by Hitachi's Sendai ATO |
+| **Clair APT-Base** | [`examples/clair_apt_base.yml`](examples/clair_apt_base.yml) | 12 in · 8 out · 12 rules | Multi-output triggering using `som` defuzzification and 8-output `not_active` suppression rules |
 
 ---
 
@@ -35,66 +54,99 @@ source .venv/bin/activate
 pip install -e ".[ui,dev]"
 ```
 
-*(Install without `[ui]` if you only need the headless Python library and CLI.)*
+Or install directly from GitHub into any Python project:
+
+```bash
+pip install git+https://github.com/adaj/fuzzy-expert-system.git
+```
+
+*(Omit `[ui]` if you only need the headless Python inference library and CLI.)*
 
 ---
 
 ## Quick Start
 
-### 1. Launch the Drag-and-Drop Fuzzy Studio
+### 1. Launch Fuzzy Studio Locally
 
 ```bash
 fuzzy-expert ui
 ```
 
-Open `http://127.0.0.1:8000` to load the built-in examples (*Tipping*, *Sendai Subway*, *Clair APT-Base*), drag and drop rule blocks, simulate inputs in real time, fit variables from a CSV, and export your `.yml` file.
+Opens at `http://127.0.0.1:8000` backed by local Python `scikit-fuzzy`. Build or tweak your model, then click **Export `.yml`**.
 
-### 2. Python API
+### 2. Load Exported Models in Python
 
 ```python
-from fuzzy_expert import FuzzySystem
+from fuzzy_expert import load_model
 
-system = FuzzySystem.from_yaml("examples/sendai_train.yml")
+# Load any YAML model exported from Fuzzy Studio
+model = load_model("examples/sendai_train.yml")
 
-# Crisp outputs
-outputs = system.compute({
+# Run Mamdani inference
+outputs = model.predict({
     "distance_to_station": 150,
-    "speed": 65,
-    "speed_error": 15,
+    "speed": 50,
+    "speed_error": 10,
 })
-print(outputs)  # {'traction_brake': -45.0...}
+print(outputs)  # {'traction_brake': -37.76...}
 
-# Full diagnostic trace (fuzzified inputs, firing strengths, defuzzified curves)
-trace = system.compute_detailed({
+# Full diagnostic trace (fuzzified inputs, rule firing strengths, defuzzified curves)
+trace = model.compute_detailed({
     "distance_to_station": 150,
-    "speed": 65,
-    "speed_error": 15,
+    "speed": 50,
+    "speed_error": 10,
 })
 for rule in trace.rule_activations:
     if rule.strength > 0:
         print(f"{rule.name}: {rule.strength:.2f} -> {rule.then}")
 ```
 
-### 3. CLI Usage
+### 3. Generate Memberships Programmatically via K-Means
+
+```python
+from fuzzy_expert import fit_memberships_from_csv, fit_memberships_from_distribution
+
+# From a real CSV dataset
+variables, summary = fit_memberships_from_csv(
+    "examples/sample_data.csv",
+    n_terms=3,
+    mf_type="trapmf",
+)
+
+# Or from a simulated prior distribution (normal | bimodal | skewed | uniform)
+var, diagnostics = fit_memberships_from_distribution(
+    name="network_latency",
+    min_val=0,
+    max_val=500,
+    distribution="bimodal",
+    n_samples=500,
+    n_terms=3,
+    mf_type="trapmf",
+)
+```
+
+### 4. CLI Usage
 
 ```bash
-# Validate a unified YAML configuration
+# Validate a unified YAML model
 fuzzy-expert validate examples/tipping.yml
 
 # Run inference (JSON or --set KEY=VALUE)
 fuzzy-expert compute examples/tipping.yml --inputs '{"food_quality": 6.5, "service_quality": 9.8}'
-fuzzy-expert compute examples/sendai_train.yml --set distance_to_station=10 --set speed=70 --set speed_error=20
+fuzzy-expert compute examples/sendai_train.yml --set distance_to_station=150 --set speed=50 --set speed_error=10
 
-# Generate membership & defuzzification plots
-fuzzy-expert plot examples/tipping.yml --out-dir ./plots --inputs '{"food_quality": 7, "service_quality": 8}'
+# Save publication-ready matplotlib plots (memberships + defuzzified output)
+fuzzy-expert plot examples/sendai_train.yml --out-dir ./plots --set distance_to_station=150 --set speed=50 --set speed_error=10
 
-# Auto-fit input memberships from a CSV dataset via K-Means
-fuzzy-expert fit-csv examples/sample_data.csv --terms 3 --mf trapmf --out fitted_system.yml --plots-dir ./clusters
+# Auto-fit input memberships from a CSV via K-Means
+fuzzy-expert fit-csv examples/sample_data.csv --terms 3 --mf trapmf --out fitted_model.yml --plots-dir ./clusters
 ```
 
 ---
 
-## Unified YAML Format
+## Unified YAML Model Format
+
+Every model is stored in a single human-readable `.yml` file supporting all 6 `scikit-fuzzy` membership functions (`trimf`, `trapmf`, `gaussmf`, `gbellmf`, `smf`, `zmf`), all 5 defuzzification methods (`centroid`, `bisector`, `mom`, `som`, `lom`), nested boolean AST or string rules, and multiple consequents per rule:
 
 ```yaml
 name: Tipping Problem
@@ -106,6 +158,7 @@ settings:
 inputs:
   - name: service_quality
     range: [0, 10]
+    unit: pts
     terms:
       - name: poor
         fn: trimf
@@ -120,6 +173,7 @@ inputs:
 outputs:
   - name: tip
     range: [0, 25]
+    unit: "%"
     defuzzify_method: centroid
     terms:
       - name: low
@@ -133,7 +187,7 @@ outputs:
         params: [13, 25, 25]
 
 rules:
-  # Structured AST (1-to-1 with the Studio Drag-and-Drop blocks)
+  # Structured AST (maps 1-to-1 with Fuzzy Studio's drag-and-drop blocks)
   - name: great_experience
     when:
       any:
@@ -142,7 +196,7 @@ rules:
     then:
       tip: high
 
-  # Or human-readable string expression (compiles to the exact same AST)
+  # Or readable string expression (compiles to the exact same AST)
   - name: average_service
     when: "service_quality is average"
     then:
@@ -151,8 +205,14 @@ rules:
 
 ---
 
-## Running Tests
+## Testing & GitHub Pages Deployment
 
 ```bash
+# Run the full test suite (engine, rules, examples, K-Means, plotting, FastAPI, and JS vs scikit-fuzzy parity)
 pytest -v
+
+# Build the static GitHub Pages bundle locally
+python scripts/build_pages.py --out site
 ```
+
+Pushes to `main` automatically run `pytest`, build the static Studio bundle via [`.github/workflows/pages.yml`](.github/workflows/pages.yml), and deploy to **GitHub Pages**.

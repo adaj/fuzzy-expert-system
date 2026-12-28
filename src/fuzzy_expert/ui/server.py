@@ -18,7 +18,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from fuzzy_expert.engine import FuzzySystem
-from fuzzy_expert.fitting import fit_memberships_from_dataframe
+from fuzzy_expert.fitting import (
+    fit_memberships_from_dataframe,
+    fit_memberships_from_distribution,
+)
 from fuzzy_expert.memberships import compute_membership
 from fuzzy_expert.rules import format_rule_expression, parse_rule_expression
 from fuzzy_expert.schema import ConfigValidationError, FuzzyConfig, VariableConfig
@@ -54,6 +57,17 @@ class PreviewVariableRequest(BaseModel):
 
 class ParseExpressionRequest(BaseModel):
     expression: str
+
+
+class FitDistributionRequest(BaseModel):
+    name: str = "sensor_1"
+    min_val: float = 0.0
+    max_val: float = 100.0
+    distribution: str = "normal"
+    n_samples: int = 500
+    n_terms: int = 3
+    mf_type: str = "trapmf"
+    seed: int = 42
 
 
 def create_app(initial_config: Optional[str] = None) -> FastAPI:
@@ -227,6 +241,27 @@ def create_app(initial_config: Optional[str] = None) -> FastAPI:
                 "ok": True,
                 "inputs": [v.to_dict(is_output=False) for v in variables],
                 "summary": summary_df.to_dict(orient="records"),
+            }
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    @app.post("/api/fit-distribution")
+    def fit_distribution(req: FitDistributionRequest) -> Dict[str, Any]:
+        try:
+            variable, diag = fit_memberships_from_distribution(
+                name=req.name,
+                min_val=req.min_val,
+                max_val=req.max_val,
+                distribution=req.distribution,
+                n_samples=req.n_samples,
+                n_terms=req.n_terms,
+                mf_type=req.mf_type,
+                random_state=req.seed,
+            )
+            return {
+                "ok": True,
+                "variable": variable.to_dict(is_output=False),
+                "diagnostics": diag,
             }
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc))

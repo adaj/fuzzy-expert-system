@@ -885,6 +885,129 @@
     return { ok: true, inputs, summary };
   }
 
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randNormal(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function fitMembershipsFromDistribution({
+    name = "sensor_1",
+    min_val = 0,
+    max_val = 100,
+    distribution = "normal",
+    n_samples = 500,
+    n_terms = 3,
+    mf_type = "trapmf",
+    seed = 42,
+  }) {
+    const lo = Number(min_val);
+    const hi = Number(max_val);
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo >= hi) {
+      throw new Error("Range min must be strictly less than max.");
+    }
+    const k = Math.max(2, Math.min(7, Number(n_terms) || 3));
+    const n = Math.max(20, Math.min(5000, Number(n_samples) || 500));
+    const span = hi - lo;
+    const rng = mulberry32(Number(seed) || 42);
+    const dist = String(distribution || "normal").toLowerCase();
+
+    const samples = new Array(n);
+    if (dist === "normal") {
+      for (let i = 0; i < n; i++) samples[i] = lo + 0.5 * span + randNormal(rng) * 0.18 * span;
+    } else if (dist === "bimodal") {
+      const half = Math.floor(n / 2);
+      for (let i = 0; i < half; i++) samples[i] = lo + 0.28 * span + randNormal(rng) * 0.11 * span;
+      for (let i = half; i < n; i++) samples[i] = lo + 0.72 * span + randNormal(rng) * 0.11 * span;
+    } else if (dist === "skewed") {
+      const raw = new Array(n);
+      for (let i = 0; i < n; i++) raw[i] = -Math.log(Math.max(1e-9, 1 - rng()));
+      const sorted = [...raw].sort((a, b) => a - b);
+      const p99 = sorted[Math.floor(0.99 * (n - 1))] || 1;
+      for (let i = 0; i < n; i++) samples[i] = lo + (raw[i] / p99) * span;
+    } else if (dist === "uniform") {
+      for (let i = 0; i < n; i++) samples[i] = lo + rng() * span;
+    } else {
+      throw new Error(`Unsupported distribution '${dist}'.`);
+    }
+
+    for (let i = 0; i < n; i++) samples[i] = Math.min(hi, Math.max(lo, samples[i]));
+
+    const c = kmeans1D(samples, k);
+    const names = DEFAULT_NAMES[k] || Array.from({ length: k }, (_, i) => `term_${i + 1}`);
+    const terms = [];
+    if (mf_type === "trapmf") {
+      const mids = [];
+      for (let i = 0; i < k - 1; i++) mids.push((c[i] + c[i + 1]) / 2.0);
+      for (let i = 0; i < k; i++) {
+        let params;
+        if (i === 0) params = [lo, lo, mids[0], c[1]];
+        else if (i === k - 1) params = [c[k - 2], mids[k - 2], hi, hi];
+        else params = [c[i - 1], mids[i - 1], mids[i], c[i + 1]];
+        for (let j = 1; j < params.length; j++) params[j] = Math.max(params[j], params[j - 1]);
+        terms.push({ name: names[i], fn: "trapmf", params: params.map((x) => +x.toFixed(4)) });
+      }
+    } else {
+      for (let i = 0; i < k; i++) {
+        let params;
+        if (i === 0) params = [lo, lo, c[1]];
+        else if (i === k - 1) params = [c[k - 2], hi, hi];
+        else params = [c[i - 1], c[i], c[i + 1]];
+        for (let j = 1; j < params.length; j++) params[j] = Math.max(params[j], params[j - 1]);
+        terms.push({ name: names[i], fn: "trimf", params: params.map((x) => +x.toFixed(4)) });
+      }
+    }
+
+    // Build 24 histogram bins colored by nearest centroid
+    const nBins = 24;
+    const step = span / nBins;
+    const bins = [];
+    for (let b = 0; b < nBins; b++) {
+      const x0 = lo + b * step;
+      const x1 = b === nBins - 1 ? hi : lo + (b + 1) * step;
+      const clusterCounts = new Array(k).fill(0);
+      let count = 0;
+      for (let i = 0; i < n; i++) {
+        const s = samples[i];
+        if (s >= x0 && (b === nBins - 1 ? s <= x1 : s < x1)) {
+          count++;
+          let best = 0, bestD = Infinity;
+          for (let j = 0; j < k; j++) {
+            const d = Math.abs(s - c[j]);
+            if (d < bestD) { bestD = d; best = j; }
+          }
+          clusterCounts[best]++;
+        }
+      }
+      let dominant = 0;
+      for (let j = 1; j < k; j++) if (clusterCounts[j] > clusterCounts[dominant]) dominant = j;
+      bins.push({ x0, x1, count, cluster: dominant });
+    }
+
+    return {
+      ok: true,
+      variable: { name: String(name || "variable").trim(), range: [lo, hi], terms },
+      diagnostics: {
+        distribution: dist,
+        n_samples: n,
+        centroids: c.map((v) => +v.toFixed(4)),
+        bins,
+      },
+    };
+  }
+
   // --------------------------------------------------------------------------
   // YAML Serialization & Parsing (uses window.jsyaml if loaded, plus clean dump)
   // --------------------------------------------------------------------------
@@ -990,6 +1113,7 @@
     previewVariable,
     computeDetailed,
     fitMembershipsFromCsvText,
+    fitMembershipsFromDistribution,
     dumpYaml,
     parseYaml,
   };

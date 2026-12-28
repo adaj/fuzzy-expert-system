@@ -221,6 +221,15 @@ class FuzzySystem:
         """Run Mamdani fuzzy inference and return crisp output values."""
         return self.compute_detailed(inputs, clamp=clamp, strict=strict).outputs
 
+    def predict(
+        self,
+        inputs: Mapping[str, float],
+        clamp: bool = True,
+        strict: bool = False,
+    ) -> Dict[str, float]:
+        """Alias for `compute()` for ergonomic scikit-learn-style usage."""
+        return self.compute(inputs, clamp=clamp, strict=strict)
+
     def compute_detailed(
         self,
         inputs: Mapping[str, float],
@@ -338,3 +347,8 @@ class FuzzySystem:
     def save_yaml(self, path: Union[str, Path]) -> None:
         """Write the current system configuration to a unified YAML file."""
         Path(path).write_text(self.to_yaml(), encoding="utf-8")
+
+
+def load_model(path: Union[str, Path]) -> FuzzySystem:
+    """Load an exported fuzzy model YAML file into a ready-to-run FuzzySystem."""
+    return FuzzySystem.from_yaml(path)
