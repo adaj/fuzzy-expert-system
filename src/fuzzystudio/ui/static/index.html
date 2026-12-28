@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="static/styles.css?v=3" />
+  <link rel="stylesheet" href="static/styles.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
@@ -96,7 +96,12 @@
           <span class="btn-label">Code</span>
         </button>
 
-        <button id="btn-export-yaml" class="btn btn-primary" title="Export portable model (.yml) for Python">Export .yml</button>
+        <button id="btn-export-yaml" class="btn btn-primary" title="Export portable model (.yml) for Python">
+          <svg class="export-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.5v7.5M5 7.5 8 10.5l3-3M2.5 12.5h11"/>
+          </svg>
+          <span class="export-label">Export .yml</span>
+        </button>
 
         <!-- Quiet Overflow Menu (Settings, Theme, Palette, Engine) -->
         <div class="menu-anchor">
@@ -460,7 +465,7 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
-  <script src="static/fuzzy-client.js?v=3"></script>
-  <script src="static/app.js?v=3"></script>
+  <script src="static/fuzzy-client.js?v=4"></script>
+  <script src="static/app.js?v=4"></script>
 </body>
 </html>
