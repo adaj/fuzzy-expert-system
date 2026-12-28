@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="static/styles.css?v=4" />
+  <link rel="stylesheet" href="static/styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -377,8 +377,8 @@
         <!-- Tab A: Simulate Prior Distribution -->
         <div id="km-panel-simulate" class="km-panel active">
           <p class="modal-desc">Generate calibrated membership curves from a simulated prior distribution using 1D K-Means clustering.</p>
-          <div class="three-col">
-            <label class="field-label">
+          <div class="three-col sim-dist-row1">
+            <label class="field-label span-full-sm">
               Variable Name
               <input id="sim-dist-name" type="text" value="sensor_value" />
             </label>
@@ -393,10 +393,10 @@
           </div>
           <div class="four-col">
             <label class="field-label">
-              Prior Distribution
+              Distribution
               <select id="sim-dist-type" class="select-control full">
-                <option value="normal">Normal (Bell)</option>
-                <option value="bimodal">Bimodal (Two Peaks)</option>
+                <option value="normal">Normal</option>
+                <option value="bimodal">Bimodal</option>
                 <option value="skewed">Right-Skewed</option>
                 <option value="uniform">Uniform</option>
               </select>
@@ -406,11 +406,11 @@
               <input id="sim-dist-samples" type="number" min="50" max="5000" step="50" value="500" />
             </label>
             <label class="field-label">
-              Terms (Clusters)
+              Terms
               <input id="sim-dist-terms" type="number" min="2" max="6" value="3" />
             </label>
             <label class="field-label">
-              Curve Shape
+              Shape
               <select id="sim-dist-mf" class="select-control full">
                 <option value="trapmf">Trapezoidal</option>
                 <option value="trimf">Triangular</option>
@@ -465,7 +465,7 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
-  <script src="static/fuzzy-client.js?v=4"></script>
-  <script src="static/app.js?v=4"></script>
+  <script src="static/fuzzy-client.js?v=5"></script>
+  <script src="static/app.js?v=5"></script>
 </body>
 </html>
