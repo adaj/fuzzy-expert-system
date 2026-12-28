@@ -3238,7 +3238,7 @@ function updateCodeSnippets() {
   const pyInputs = JSON.stringify(sampleInputs, null, 4);
 
   $("python-snippet").textContent = `# Install once:
-#   pip install git+https://github.com/adaj/fuzzy-expert-system.git
+#   pip install git+https://github.com/adaj/fuzzystudio.git
 
 from fuzzystudio import load_model
 

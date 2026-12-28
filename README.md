@@ -1,10 +1,10 @@
-# Fuzzy Expert System & Fuzzy Studio
+# Fuzzy Studio
 
 A next-generation **Mamdani Fuzzy Expert System** library, CLI, and interactive **Fuzzy Studio** workbench — powered by [`scikit-fuzzy`](https://pythonhosted.org/scikit-fuzzy/) and driven by a **single portable YAML model file**.
 
 Design membership functions visually (or calibrate them via **K-Means** from CSV datasets or simulated prior distributions), compose transparent `IF / THEN` rules with drag-and-drop blocks, simulate cause-and-effect in real time, and **export a `.yml` model** that loads directly into Python in 2 lines of code.
 
-**Live Interactive Studio (GitHub Pages):** **[https://adaj.github.io/fuzzy-expert-system/](https://adaj.github.io/fuzzy-expert-system/)**
+**Live Interactive Studio (GitHub Pages):** **[https://adaj.github.io/fuzzystudio/](https://adaj.github.io/fuzzystudio/)**
 
 *(Runs 100% in the browser with a client-side Mamdani engine validated for numerical parity against `scikit-fuzzy`, and automatically uses the local Python `scikit-fuzzy` backend when launched with `fuzzystudio ui`.)*
 
@@ -57,10 +57,10 @@ pip install -e ".[ui,dev]"
 Or install directly from GitHub into any Python project:
 
 ```bash
-pip install git+https://github.com/adaj/fuzzy-expert-system.git
+pip install git+https://github.com/adaj/fuzzystudio.git
 ```
 
-*(Installs the `fuzzystudio` Python package and CLI. Append `#egg=fuzzystudio[ui]` or install with `pip install "fuzzystudio[ui] @ git+https://github.com/adaj/fuzzy-expert-system.git"` if you also want the local FastAPI UI server.)*
+*(Installs the `fuzzystudio` Python package and CLI. Use `pip install "fuzzystudio[ui] @ git+https://github.com/adaj/fuzzystudio.git"` if you also want the local FastAPI UI server.)*
 
 ---
 
