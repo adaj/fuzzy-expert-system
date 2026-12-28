@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import yaml
 
-from fuzzy_expert.rules import (
+from fuzzystudio.rules import (
     normalize_rule_ast,
     parse_legacy_antecedents,
     parse_rule_expression,

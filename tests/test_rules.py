@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from fuzzy_expert.rules import (
+from fuzzystudio.rules import (
     RuleSyntaxError,
     evaluate_rule_ast,
     format_rule_expression,

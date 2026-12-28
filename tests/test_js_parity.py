@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from fuzzy_expert import FuzzyConfig, FuzzySystem
+from fuzzystudio import FuzzyConfig, FuzzySystem
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-JS_ENGINE = REPO_ROOT / "src" / "fuzzy_expert" / "ui" / "static" / "fuzzy-client.js"
+JS_ENGINE = REPO_ROOT / "src" / "fuzzystudio" / "ui" / "static" / "fuzzy-client.js"
 EXAMPLES_DIR = REPO_ROOT / "examples"
 
 

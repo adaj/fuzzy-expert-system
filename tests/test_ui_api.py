@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from fuzzy_expert.ui.server import create_app
+from fuzzystudio.ui.server import create_app
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 

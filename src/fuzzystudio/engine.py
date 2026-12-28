@@ -10,14 +10,14 @@ import numpy as np
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
-from fuzzy_expert.memberships import compute_membership
-from fuzzy_expert.rules import (
+from fuzzystudio.memberships import compute_membership
+from fuzzystudio.rules import (
     build_skfuzzy_rule,
     collect_referenced_inputs,
     evaluate_rule_ast,
     format_rule_expression,
 )
-from fuzzy_expert.schema import FuzzyConfig
+from fuzzystudio.schema import FuzzyConfig
 
 
 @dataclass

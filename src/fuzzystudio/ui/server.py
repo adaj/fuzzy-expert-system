@@ -17,14 +17,14 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from fuzzy_expert.engine import FuzzySystem
-from fuzzy_expert.fitting import (
+from fuzzystudio.engine import FuzzySystem
+from fuzzystudio.fitting import (
     fit_memberships_from_dataframe,
     fit_memberships_from_distribution,
 )
-from fuzzy_expert.memberships import compute_membership
-from fuzzy_expert.rules import format_rule_expression, parse_rule_expression
-from fuzzy_expert.schema import ConfigValidationError, FuzzyConfig, VariableConfig
+from fuzzystudio.memberships import compute_membership
+from fuzzystudio.rules import format_rule_expression, parse_rule_expression
+from fuzzystudio.schema import ConfigValidationError, FuzzyConfig, VariableConfig
 
 STATIC_DIR = Path(__file__).parent / "static"
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from fuzzy_expert import (
+from fuzzystudio import (
     FuzzySystem,
     fit_memberships_from_csv,
     fit_memberships_from_dataframe,

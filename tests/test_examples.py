@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from fuzzy_expert import FuzzySystem
+from fuzzystudio import FuzzySystem
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 

@@ -7,8 +7,8 @@ import pytest
 import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 
-from fuzzy_expert import ConfigValidationError, FuzzySystem
-from fuzzy_expert.memberships import evaluate_point
+from fuzzystudio import ConfigValidationError, FuzzySystem
+from fuzzystudio.memberships import evaluate_point
 
 
 def test_all_six_membership_functions():

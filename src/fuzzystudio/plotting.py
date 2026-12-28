@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from fuzzy_expert.engine import DetailedInferenceResult, FuzzySystem
+from fuzzystudio.engine import DetailedInferenceResult, FuzzySystem
 
 _PALETTE = [
     "#2563eb",

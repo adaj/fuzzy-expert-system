@@ -1,4 +1,4 @@
-"""Command-line interface for fuzzy-expert-system."""
+"""Command-line interface for fuzzystudio."""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from typing import Dict, List, Optional
 
 import yaml
 
-from fuzzy_expert.engine import FuzzySystem
-from fuzzy_expert.fitting import fit_memberships_from_csv
-from fuzzy_expert.plotting import plot_inference, plot_memberships
-from fuzzy_expert.schema import ConfigValidationError, FuzzyConfig
+from fuzzystudio.engine import FuzzySystem
+from fuzzystudio.fitting import fit_memberships_from_csv
+from fuzzystudio.plotting import plot_inference, plot_memberships
+from fuzzystudio.schema import ConfigValidationError, FuzzyConfig
 
 
 def _parse_inputs_arg(inputs_json: Optional[str], set_pairs: Optional[List[str]]) -> Dict[str, float]:
@@ -139,10 +139,10 @@ def _cmd_fit_csv(args: argparse.Namespace) -> int:
 
 def _cmd_ui(args: argparse.Namespace) -> int:
     try:
-        from fuzzy_expert.ui.server import run_server
+        from fuzzystudio.ui.server import run_server
     except ImportError as exc:
         print(
-            "UI dependencies are not installed. Install with: pip install 'fuzzy-expert-system[ui]'",
+            "UI dependencies are not installed. Install with: pip install 'fuzzystudio[ui]'",
             file=sys.stderr,
         )
         print(f"Details: {exc}", file=sys.stderr)
@@ -159,7 +159,7 @@ def _cmd_ui(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="fuzzy-expert",
+        prog="fuzzystudio",
         description="Universal Mamdani Fuzzy Expert System CLI (powered by scikit-fuzzy).",
     )
     sub = parser.add_subparsers(dest="command", required=True)

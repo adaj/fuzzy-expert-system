@@ -6,7 +6,7 @@ Design membership functions visually (or calibrate them via **K-Means** from CSV
 
 **Live Interactive Studio (GitHub Pages):** **[https://adaj.github.io/fuzzy-expert-system/](https://adaj.github.io/fuzzy-expert-system/)**
 
-*(Runs 100% in the browser with a client-side Mamdani engine validated for numerical parity against `scikit-fuzzy`, and automatically uses the local Python `scikit-fuzzy` backend when launched with `fuzzy-expert ui`.)*
+*(Runs 100% in the browser with a client-side Mamdani engine validated for numerical parity against `scikit-fuzzy`, and automatically uses the local Python `scikit-fuzzy` backend when launched with `fuzzystudio ui`.)*
 
 ![Fuzzy Studio Live Simulator — Sendai Subway Fuzzy Train Controller](docs/screenshots/studio_simulate.png)
 
@@ -60,7 +60,7 @@ Or install directly from GitHub into any Python project:
 pip install git+https://github.com/adaj/fuzzy-expert-system.git
 ```
 
-*(Omit `[ui]` if you only need the headless Python inference library and CLI.)*
+*(Installs the `fuzzystudio` Python package and CLI. Append `#egg=fuzzystudio[ui]` or install with `pip install "fuzzystudio[ui] @ git+https://github.com/adaj/fuzzy-expert-system.git"` if you also want the local FastAPI UI server.)*
 
 ---
 
@@ -69,7 +69,7 @@ pip install git+https://github.com/adaj/fuzzy-expert-system.git
 ### 1. Launch Fuzzy Studio Locally
 
 ```bash
-fuzzy-expert ui
+fuzzystudio ui
 ```
 
 Opens at `http://127.0.0.1:8000` backed by local Python `scikit-fuzzy`. Build or tweak your model, then click **Export `.yml`**.
@@ -77,7 +77,7 @@ Opens at `http://127.0.0.1:8000` backed by local Python `scikit-fuzzy`. Build or
 ### 2. Load Exported Models in Python
 
 ```python
-from fuzzy_expert import load_model
+from fuzzystudio import load_model
 
 # Load any YAML model exported from Fuzzy Studio
 model = load_model("examples/sendai_train.yml")
@@ -104,7 +104,7 @@ for rule in trace.rule_activations:
 ### 3. Generate Memberships Programmatically via K-Means
 
 ```python
-from fuzzy_expert import fit_memberships_from_csv, fit_memberships_from_distribution
+from fuzzystudio import fit_memberships_from_csv, fit_memberships_from_distribution
 
 # From a real CSV dataset
 variables, summary = fit_memberships_from_csv(
@@ -129,17 +129,17 @@ var, diagnostics = fit_memberships_from_distribution(
 
 ```bash
 # Validate a unified YAML model
-fuzzy-expert validate examples/tipping.yml
+fuzzystudio validate examples/tipping.yml
 
 # Run inference (JSON or --set KEY=VALUE)
-fuzzy-expert compute examples/tipping.yml --inputs '{"food_quality": 6.5, "service_quality": 9.8}'
-fuzzy-expert compute examples/sendai_train.yml --set distance_to_station=150 --set speed=50 --set speed_error=10
+fuzzystudio compute examples/tipping.yml --inputs '{"food_quality": 6.5, "service_quality": 9.8}'
+fuzzystudio compute examples/sendai_train.yml --set distance_to_station=150 --set speed=50 --set speed_error=10
 
 # Save publication-ready matplotlib plots (memberships + defuzzified output)
-fuzzy-expert plot examples/sendai_train.yml --out-dir ./plots --set distance_to_station=150 --set speed=50 --set speed_error=10
+fuzzystudio plot examples/sendai_train.yml --out-dir ./plots --set distance_to_station=150 --set speed=50 --set speed_error=10
 
 # Auto-fit input memberships from a CSV via K-Means
-fuzzy-expert fit-csv examples/sample_data.csv --terms 3 --mf trapmf --out fitted_model.yml --plots-dir ./clusters
+fuzzystudio fit-csv examples/sample_data.csv --terms 3 --mf trapmf --out fitted_model.yml --plots-dir ./clusters
 ```
 
 ---

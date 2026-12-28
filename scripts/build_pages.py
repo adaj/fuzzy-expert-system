@@ -7,10 +7,10 @@ import json
 import shutil
 from pathlib import Path
 
-from fuzzy_expert import FuzzyConfig, FuzzySystem
+from fuzzystudio import FuzzyConfig, FuzzySystem
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-STATIC_SRC = REPO_ROOT / "src" / "fuzzy_expert" / "ui" / "static"
+STATIC_SRC = REPO_ROOT / "src" / "fuzzystudio" / "ui" / "static"
 EXAMPLES_SRC = REPO_ROOT / "examples"
 
 

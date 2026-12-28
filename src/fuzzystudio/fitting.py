@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 
-from fuzzy_expert.schema import TermConfig, VariableConfig
+from fuzzystudio.schema import TermConfig, VariableConfig
 
 _DEFAULT_TERM_NAMES: Dict[int, List[str]] = {
     2: ["low", "high"],
@@ -134,7 +134,7 @@ def fit_memberships_from_dataframe(
     plot_dir_path = Path(save_plots_dir) if save_plots_dir is not None else None
     if plot_dir_path is not None:
         plot_dir_path.mkdir(parents=True, exist_ok=True)
-        from fuzzy_expert.plotting import plot_kmeans_clusters
+        from fuzzystudio.plotting import plot_kmeans_clusters
 
     for col in selected_cols:
         series = pd.to_numeric(df[col], errors="coerce").dropna()

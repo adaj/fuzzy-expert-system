@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fuzzy_expert import FuzzySystem
-from fuzzy_expert.plotting import plot_inference, plot_memberships
+from fuzzystudio import FuzzySystem
+from fuzzystudio.plotting import plot_inference, plot_memberships
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
 

@@ -3240,7 +3240,7 @@ function updateCodeSnippets() {
   $("python-snippet").textContent = `# Install once:
 #   pip install git+https://github.com/adaj/fuzzy-expert-system.git
 
-from fuzzy_expert import load_model
+from fuzzystudio import load_model
 
 # Load the YAML model exported from Fuzzy Studio
 model = load_model("${slug}.yml")
@@ -3254,9 +3254,9 @@ for rule in trace.rule_activations:
     if rule.strength > 0:
         print(f"{rule.name}: {rule.strength:.2f} -> {rule.then}")`;
 
-  $("cli-snippet").textContent = `fuzzy-expert validate ${slug}.yml
-fuzzy-expert compute ${slug}.yml --inputs '${JSON.stringify(sampleInputs)}'
-fuzzy-expert plot ${slug}.yml --out-dir ./plots --inputs '${JSON.stringify(sampleInputs)}'`;
+  $("cli-snippet").textContent = `fuzzystudio validate ${slug}.yml
+fuzzystudio compute ${slug}.yml --inputs '${JSON.stringify(sampleInputs)}'
+fuzzystudio plot ${slug}.yml --out-dir ./plots --inputs '${JSON.stringify(sampleInputs)}'`;
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

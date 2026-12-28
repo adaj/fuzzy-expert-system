@@ -1098,7 +1098,7 @@
       return window.jsyaml.load(yamlText);
     }
     throw new Error(
-      "YAML parser library (js-yaml) is unavailable offline. Run locally with `fuzzy-expert ui` or check internet connection."
+      "YAML parser library (js-yaml) is unavailable offline. Run locally with `fuzzystudio ui` or check internet connection."
     );
   }
 
